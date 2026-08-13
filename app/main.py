@@ -5,9 +5,9 @@ import sys
 
 
 def match_pattern(input_line, pattern):
-    if len(pattern) == 1:
-        if pattern == r'\d':
-            return any(char.isdigit() for char in input_line)
+    if pattern == r'\d':
+        return any(char.isdigit() for char in input_line)
+    elif len(pattern) == 1:
         return pattern in input_line
     else:
         raise RuntimeError(f"Unhandled pattern: {pattern}")
