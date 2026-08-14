@@ -27,11 +27,27 @@ def tokenize_pattern(pattern: str) -> list:
             i += 1
     return tokens
 
+def sinlge_match(pattern, char):
+    match pattern:
+        case r'\d':
+            return char.isdigit() 
+        case r'\w':
+            return char.isalnum() or char == '_' 
+        case _ if len(pattern) == 1:
+            return pattern in set(char)
+    if pattern[0] == '[' and pattern[-1] == ']':
+        if pattern[1] == '^':
+            return char not in set(pattern[2:-1])
+        return char in set(pattern[1:-1])
+    else:
+        raise RuntimeError(f"Unhandled pattern: {pattern}")
+
+
 
 def match(token, string):
-    for toks in token:
-        return regex_matcher(toks, string)
-
+    if len(token) > len(string):
+        return False
+    return all(sinlge_match(tok, char) for tok, char in zip(token, string))
 
 
 def match_pattern(input_line, pattern):
@@ -40,21 +56,6 @@ def match_pattern(input_line, pattern):
         if match(token, input_line[i:]):
             return True
     return False
-
-def regex_matcher(pattern, input_line):
-    match pattern:
-        case r'\d':
-            return any(char.isdigit() for char in input_line)
-        case r'\w':
-            return any(char.isalnum() or char == '_' for char in input_line)
-        case _ if len(pattern) == 1:
-            return pattern in input_line
-    if pattern[0] == '[' and pattern[-1] == ']':
-        if pattern[1] == '^':
-            return any(char not in set(pattern[2:-1]) for char in input_line)
-        return any(char in set(pattern[1:-1]) for char in input_line)
-    else:
-        raise RuntimeError(f"Unhandled pattern: {pattern}")
 
 
 def main():
