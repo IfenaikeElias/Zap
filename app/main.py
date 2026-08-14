@@ -53,16 +53,27 @@ def match(token, string):
 
 
 def match_pattern(input_line, pattern):
-    start = 0
-    end = len(input_line)
-    if pattern[0] == "^":
-        start = 1
-    if pattern[-1] == "$":
-        end = -1
-    token = tokenize_pattern(pattern)
-    for i in range(start, end):
-        if match(token, input_line[i:]):
-            return True
+    anchored_start = pattern.startswith("^")
+    anchored_end = pattern.endswith("$")
+
+    if anchored_start:
+        pattern = pattern[1:]
+    if anchored_end:
+        pattern = pattern[:-1]
+
+    tokens = tokenize_pattern(pattern)
+
+    positions = [0] if anchored_start else range(len(input_line))
+
+    for i in positions:
+        remainder = input_line[i:]
+        if anchored_end:
+            # must match AND consume exactly to the end of the string
+            if len(tokens) == len(remainder) and match(tokens, remainder):
+                return True
+        else:
+            if match(tokens, remainder):
+                return True
     return False
 
 
