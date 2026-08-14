@@ -6,14 +6,14 @@ import sys
 
 def match_pattern(input_line, pattern):
     match pattern:
-        case r'd':
+        case r'\d':
             return any(char.isdigit() for char in input_line)
         case r'\w':
             return any(char.isalnum() for char in input_line)
-    if len(pattern) == 1:
+        case _ if len(pattern) == 1:
             return pattern in input_line
-    else:
-        raise RuntimeError(f"Unhandled pattern: {pattern}")
+        case _:
+            raise RuntimeError(f"Unhandled pattern: {pattern}")
 
 
 def main():
