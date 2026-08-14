@@ -3,8 +3,45 @@ import sys
 # import pyparsing - available if you need it!
 # import lark - available if you need it!
 
+def tokenize_pattern(pattern: str) -> list:
+    tokens = []
+    next_token = []
+    i = 0
+
+    while i < len(pattern):
+        if pattern[i] == '\\':
+            if i + 2 <= len(pattern):
+                tokens.append(pattern[i:i + 2])
+                i += 2
+            else:
+                raise ValueError()
+        elif pattern[i] == "[":
+            try:
+                closingIndex = pattern.index(']', i)
+            except ValueError:
+                raise ValueError(f"Char starting at pos {i} was not temoiante: {pattern[i:]} ") # change to custom error message
+            tokens.append(pattern[i: closingIndex + 1])
+            i = closingIndex + 1
+        else:
+            tokens.append(pattern[i])
+            i += 1
+    return tokens
+
+
+def match(token, string):
+    for toks in token:
+        return regex_matcher(toks, string)
+
+
 
 def match_pattern(input_line, pattern):
+    token = tokenize_pattern(pattern)
+    for i in range(len(input_line)):
+        if match(token, input_line[i:]):
+            return True
+    return False
+
+def regex_matcher(pattern, input_line):
     match pattern:
         case r'\d':
             return any(char.isdigit() for char in input_line)
