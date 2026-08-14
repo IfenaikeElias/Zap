@@ -12,8 +12,10 @@ def match_pattern(input_line, pattern):
             return any(char.isalnum() or char == '_' for char in input_line)
         case _ if len(pattern) == 1:
             return pattern in input_line
-        case _:
-            raise RuntimeError(f"Unhandled pattern: {pattern}")
+    if pattern[0] == '[' and pattern[-1] == ']':
+        return any(char in set(pattern[1:-1]) for char in input_line) 
+    else:
+        raise RuntimeError(f"Unhandled pattern: {pattern}")
 
 
 def main():
