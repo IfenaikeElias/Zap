@@ -9,7 +9,7 @@ def match_pattern(input_line, pattern):
         case r'\d':
             return any(char.isdigit() for char in input_line)
         case r'\w':
-            return any(char.isalnum() for char in input_line)
+            return any(char.isalnum() or char == '_' for char in input_line)
         case _ if len(pattern) == 1:
             return pattern in input_line
         case _:
