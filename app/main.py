@@ -5,7 +5,6 @@ import sys
 
 def tokenize_pattern(pattern: str) -> list:
     tokens = []
-    next_token = []
     i = 0
 
     while i < len(pattern):
@@ -22,6 +21,9 @@ def tokenize_pattern(pattern: str) -> list:
                 raise ValueError(f"Char starting at pos {i} was not temoiante: {pattern[i:]} ") # change to custom error message
             tokens.append(pattern[i: closingIndex + 1])
             i = closingIndex + 1
+        elif pattern[i] == "^":
+            j = 0
+
         else:
             tokens.append(pattern[i])
             i += 1
@@ -51,8 +53,14 @@ def match(token, string):
 
 
 def match_pattern(input_line, pattern):
+    start = 0
+    end = len(input_line)
+    if pattern[0] == "^":
+        start = 1
+    if pattern[-1] == "$":
+        end = -1
     token = tokenize_pattern(pattern)
-    for i in range(len(input_line)):
+    for i in range(start, end):
         if match(token, input_line[i:]):
             return True
     return False
