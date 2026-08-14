@@ -13,7 +13,9 @@ def match_pattern(input_line, pattern):
         case _ if len(pattern) == 1:
             return pattern in input_line
     if pattern[0] == '[' and pattern[-1] == ']':
-        return any(char in set(pattern[1:-1]) for char in input_line) 
+        if pattern[1] == '^':
+            return any(char not in set(pattern[2:-1]) for char in input_line)
+        return any(char in set(pattern[1:-1]) for char in input_line)
     else:
         raise RuntimeError(f"Unhandled pattern: {pattern}")
 
