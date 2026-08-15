@@ -71,6 +71,15 @@ def match(tokens, string, idx, anchored_end=False):
                     return True
             # else if we eare not matching that character lets move on with the rest of the tokens but include the char it was not matching 
             return match(tokens_left, string, 0, anchored_end)
+        elif tokens[idx + 1] == "*":
+            tokens_left = tokens[idx + 2:]            
+            max_char_consumed = 0
+            while max_char_consumed < len(string) and single_match(token, string[max_char_consumed]):
+                max_char_consumed += 1
+            for pick in range(max_char_consumed, -1, -1):
+                if match(tokens_left, string[pick:], 0, anchored_end):
+                    return True
+            return False 
     if not string or not single_match(token, string[0]):
         return False
     return match(tokens, string[1:], idx + 1, anchored_end)
