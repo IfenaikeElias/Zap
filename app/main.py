@@ -46,10 +46,55 @@ def sinlge_match(pattern, char):
 
 
 
-def match(token, string):
-    if len(token) > len(string):
+def match(tokens, string, idx):
+    # recursive string matching
+    """
+    we know that qauntifiers can match multiple same characters
+    but they can eat up to much, example is this 
+
+    ca+ats -> caaats
+    if a+ match aaa we would end up with ca+ats not matching caaats
+    because we would be left with more tokens that won't match anything else
+    sequentially.
+
+    but then we want a+ to match aa 
+    
+    we can first find how much a+ can match say max_match
+    then we try from max_match to 0
+
+    and at every point we try to match the rest of the string
+    so we pick a max_match and try matching on the rest of the tokens
+
+    base case: once we run out of tokens from succesful matching return True
+    
+    we will try to match the rest 
+
+    """
+
+    if idx ==  len(tokens):
+        return True
+
+    token = tokens[idx]
+    #  before checking if the current token match check if the next token is a qauntifier
+    if idx + 1 < len(tokens)  and tokens[idx + 1] == "+":
+        remaining_tokens = tokens[idx + 2:]
+
+        if not string or not sinlge_match(token, string[0]):
+            return False
+
+        #  try to see how much quantifier will eat
+        max_char_consumed = 0
+        while max_char_consumed < len(string) and sinlge_match(token, string[max_char_consumed]):
+            max_char_consumed += 1
+        #  now we want to try to chose smaller amounts consumed by quantifier
+        for pick in range(max_char_consumed, 0, -1):
+            if match(remaining_tokens, string[pick:], 0):
+                return True
         return False
-    return all(sinlge_match(tok, char) for tok, char in zip(token, string))
+    # no quantifier, just normal string recursively match
+    if not string or not sinlge_match(token, string[0]):
+        return False
+    return match(tokens, string[1:], idx + 1)
 
 
 def match_pattern(input_line, pattern):
