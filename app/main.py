@@ -46,55 +46,29 @@ def sinlge_match(pattern, char):
 
 
 
-def match(tokens, string, idx):
-    # recursive string matching
-    """
-    we know that qauntifiers can match multiple same characters
-    but they can eat up to much, example is this 
-
-    ca+ats -> caaats
-    if a+ match aaa we would end up with ca+ats not matching caaats
-    because we would be left with more tokens that won't match anything else
-    sequentially.
-
-    but then we want a+ to match aa 
-    
-    we can first find how much a+ can match say max_match
-    then we try from max_match to 0
-
-    and at every point we try to match the rest of the string
-    so we pick a max_match and try matching on the rest of the tokens
-
-    base case: once we run out of tokens from succesful matching return True
-    
-    we will try to match the rest 
-
-    """
-
-    if idx ==  len(tokens):
+def match(tokens, string, idx, anchored_end=False):
+    if idx == len(tokens):
+        if anchored_end:
+            return len(string) == 0
         return True
 
     token = tokens[idx]
-    #  before checking if the current token match check if the next token is a qauntifier
-    if idx + 1 < len(tokens)  and tokens[idx + 1] == "+":
-        remaining_tokens = tokens[idx + 2:]
 
+    if idx + 1 < len(tokens) and tokens[idx + 1] == "+":
+        remaining_tokens = tokens[idx + 2:]
         if not string or not sinlge_match(token, string[0]):
             return False
-
-        #  try to see how much quantifier will eat
         max_char_consumed = 0
         while max_char_consumed < len(string) and sinlge_match(token, string[max_char_consumed]):
             max_char_consumed += 1
-        #  now we want to try to chose smaller amounts consumed by quantifier
         for pick in range(max_char_consumed, 0, -1):
-            if match(remaining_tokens, string[pick:], 0):
+            if match(remaining_tokens, string[pick:], 0, anchored_end):
                 return True
         return False
-    # no quantifier, just normal string recursively match
+
     if not string or not sinlge_match(token, string[0]):
         return False
-    return match(tokens, string[1:], idx + 1)
+    return match(tokens, string[1:], idx + 1, anchored_end)
 
 
 def match_pattern(input_line, pattern):
@@ -107,18 +81,11 @@ def match_pattern(input_line, pattern):
         pattern = pattern[:-1]
 
     tokens = tokenize_pattern(pattern)
-
     positions = [0] if anchored_start else range(len(input_line))
 
     for i in positions:
-        remainder = input_line[i:]
-        if anchored_end:
-            # must match AND consume exactly to the end of the string
-            if len(tokens) == len(remainder) and match(tokens, remainder):
-                return True
-        else:
-            if match(tokens, remainder):
-                return True
+        if match(tokens, input_line[i:], 0, anchored_end):
+            return True
     return False
 
 
