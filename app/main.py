@@ -35,6 +35,8 @@ def single_match(pattern, char):
             return char.isdigit() 
         case r'\w':
             return char.isalnum() or char == '_' 
+        case r'.':
+            return char != '\n'
         case _ if len(pattern) == 1:
             return pattern in set(char)
     if pattern[0] == '[' and pattern[-1] == ']':
