@@ -29,7 +29,7 @@ def tokenize_pattern(pattern: str) -> list:
             i += 1
     return tokens
 
-def sinlge_match(pattern, char):
+def single_match(pattern, char):
     match pattern:
         case r'\d':
             return char.isdigit() 
@@ -44,29 +44,34 @@ def sinlge_match(pattern, char):
     else:
         raise RuntimeError(f"Unhandled pattern: {pattern}")
 
-
-
 def match(tokens, string, idx, anchored_end=False):
     if idx == len(tokens):
         if anchored_end:
             return len(string) == 0
-        return True
+        return True 
 
     token = tokens[idx]
+    if idx + 1 < len(tokens):
+        if tokens[idx + 1] == "+":
+            tokens_left = tokens[idx + 2:]            
+            max_char_consumed = 0
+            while max_char_consumed < len(string) and single_match(token, string[max_char_consumed]):
+                max_char_consumed += 1
 
-    if idx + 1 < len(tokens) and tokens[idx + 1] == "+":
-        remaining_tokens = tokens[idx + 2:]
-        if not string or not sinlge_match(token, string[0]):
-            return False
-        max_char_consumed = 0
-        while max_char_consumed < len(string) and sinlge_match(token, string[max_char_consumed]):
-            max_char_consumed += 1
-        for pick in range(max_char_consumed, 0, -1):
-            if match(remaining_tokens, string[pick:], 0, anchored_end):
-                return True
-        return False
-
-    if not string or not sinlge_match(token, string[0]):
+            for pick in range(max_char_consumed, 0, -1):
+                if match(tokens_left, string[pick:], 0, anchored_end):
+                    return True
+            return False 
+        elif tokens[idx + 1] == "?":
+            tokens_left= tokens[idx + 2:]
+            # check if it matches 1 or 0
+            #  if it matches 1 char move on and continue matching the rest
+            if string and single_match(token, string[0]):
+                if match(tokens_left, string[1:], 0, anchored_end):
+                    return True
+            # else if we eare not matching that character lets move on with the rest of the tokens but include the char it was not matching 
+            return match(tokens_left, string, 0, anchored_end)
+    if not string or not single_match(token, string[0]):
         return False
     return match(tokens, string[1:], idx + 1, anchored_end)
 
