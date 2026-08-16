@@ -27,7 +27,7 @@ def tokenize_pattern(pattern: str) -> list:
             except ValueError:
                 raise ValueError(f"malformed pattern")
             group = pattern[i + 1: closingIndex]
-            alts = group.splir("|")
+            alts = group.split("|")
             alts = [tokenize_pattern(alt) for alt in alts]
             tokens.append({"options":alts})
             i = closingIndex + 1
