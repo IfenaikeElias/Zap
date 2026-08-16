@@ -155,24 +155,42 @@ def find_all_matches(input_line, pattern):
             i += 1
     return results
 
+import os
+
+def collect_files(paths, recursive):
+    all_files = []
+    for path in paths:
+        if os.path.isdir(path):
+            if not recursive:
+                print(f"{path}: Is a directory")
+                continue
+            for dirpath, _, filenames in os.walk(path):
+                for filename in filenames:
+                    all_files.append(os.path.join(dirpath, filename))
+        else:
+            all_files.append(path)
+    return all_files
+
 def main():
     args = sys.argv[1:]
 
     show_only_match = "-o" in args or "-Po" in args or "-oP" in args
+    recursive = "-r" in args
     has_mode_flag = any(f in args for f in ("-E", "-P", "-Po", "-oP"))
 
     positional = [a for a in args if not a.startswith("-")]
 
     if not has_mode_flag or len(positional) < 1:
-        print("Usage: program (-E|-P) [-o] <pattern> [file...]")
+        print("Usage: program (-E|-P) [-o] [-r] <pattern> [file/dir...]")
         exit(1)
 
     pattern = positional[0]
-    file_paths = positional[1:]
+    raw_paths = positional[1:]
 
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    if file_paths:
+    if raw_paths:
+        file_paths = collect_files(raw_paths, recursive)
         multiple_files = len(file_paths) > 1
         line_sources = []
         for path in file_paths:
@@ -201,7 +219,6 @@ def main():
                 matched_any = True
 
     exit(0 if matched_any else 1)
-
 
 if __name__ == "__main__":
     main()
