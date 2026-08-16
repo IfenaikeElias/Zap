@@ -55,9 +55,9 @@ def single_match(pattern, char):
 
 def match(tokens, string, idx, anchored_end=False):
     if idx == len(tokens):
-        if anchored_end:  
-            return len(string) == 0
-        return True 
+        if anchored_end:
+            return 0 if len(string) == 0 else None
+        return 0
 
     token = tokens[idx]
 
@@ -65,41 +65,51 @@ def match(tokens, string, idx, anchored_end=False):
         remaining_token = tokens[idx + 1:]
         for tok in token["options"]:
             new_token = tok + remaining_token
-            if match(new_token, string, 0, anchored_end):
-                return True
-        return False
+            consumed = match(new_token, string, 0, anchored_end)
+            if consumed is not None:
+                return consumed
+        return None
+
     if idx + 1 < len(tokens):
         if tokens[idx + 1] == "+":
-            tokens_left = tokens[idx + 2:]            
+            tokens_left = tokens[idx + 2:]
             max_char_consumed = 0
             while max_char_consumed < len(string) and single_match(token, string[max_char_consumed]):
                 max_char_consumed += 1
-
             for pick in range(max_char_consumed, 0, -1):
-                if match(tokens_left, string[pick:], 0, anchored_end):
-                    return True
-            return False 
+                rest_consumed = match(tokens_left, string[pick:], 0, anchored_end)
+                if rest_consumed is not None:
+                    return pick + rest_consumed
+            return None
+
         elif tokens[idx + 1] == "?":
-            tokens_left= tokens[idx + 2:]
-            # check if it matches 1 or 0
-            #  if it matches 1 char move on and continue matching the rest
+            tokens_left = tokens[idx + 2:]
             if string and single_match(token, string[0]):
-                if match(tokens_left, string[1:], 0, anchored_end):
-                    return True
-            # else if we eare not matching that character lets move on with the rest of the tokens but include the char it was not matching 
-            return match(tokens_left, string, 0, anchored_end)
+                rest_consumed = match(tokens_left, string[1:], 0, anchored_end)
+                if rest_consumed is not None:
+                    return 1 + rest_consumed
+            rest_consumed = match(tokens_left, string, 0, anchored_end)
+            if rest_consumed is not None:
+                return rest_consumed
+            return None
+
         elif tokens[idx + 1] == "*":
-            tokens_left = tokens[idx + 2:]            
+            tokens_left = tokens[idx + 2:]
             max_char_consumed = 0
             while max_char_consumed < len(string) and single_match(token, string[max_char_consumed]):
                 max_char_consumed += 1
             for pick in range(max_char_consumed, -1, -1):
-                if match(tokens_left, string[pick:], 0, anchored_end):
-                    return True
-            return False 
+                rest_consumed = match(tokens_left, string[pick:], 0, anchored_end)
+                if rest_consumed is not None:
+                    return pick + rest_consumed
+            return None
+
     if not string or not single_match(token, string[0]):
-        return False
-    return match(tokens, string[1:], idx + 1, anchored_end)
+        return None
+    rest_consumed = match(tokens, string[1:], idx + 1, anchored_end)
+    if rest_consumed is None:
+        return None
+    return 1 + rest_consumed
     
 
 def match_pattern(input_line, pattern):
@@ -115,29 +125,40 @@ def match_pattern(input_line, pattern):
     positions = [0] if anchored_start else range(len(input_line))
 
     for i in positions:
-        if match(tokens, input_line[i:], 0, anchored_end):
-            return True
-    return False
-
+        consumed = match(tokens, input_line[i:], 0, anchored_end)
+        if consumed is not None:
+            return input_line[i:i + consumed]  # the exact matched substring
+    return None  # no match anywhere
 
 def main():
-    if sys.argv[1] != "-E":
-        print("Expected first argument to be '-E'")
+    args = sys.argv[1:]
+
+    if "-E" not in args:
+        print("Expected '-E' argument")
         exit(1)
 
-    pattern = sys.argv[2]
-    input_lines = sys.stdin.read()
-    matched = False
+    show_only_match = "-o" in args
+
+    # strip flags out, leaving pattern (and any file args) behind
+    positional = [a for a in args if a not in ("-E", "-o")]
+    pattern = positional[0]
+
+    input_text = sys.stdin.read()
 
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    for line in input_lines.splitlines():
-        if match_pattern(line, pattern):
-            print(line)
-            matched = True
+    lines = input_text.splitlines()
+    matched_any = False
 
-    exit(1 if not matched else 0)
+    for line in lines:
+        result = match_pattern(line, pattern)
+        if result is not None:
+            print(result if show_only_match else line)
+            matched_any = True
+
+    exit(0 if matched_any else 1)
 
 
 if __name__ == "__main__":
     main()
+
