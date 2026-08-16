@@ -63,7 +63,7 @@ def match(tokens, string, idx, anchored_end=False):
 
     if type(token) is dict:
         remaining_token = tokens[idx + 1:]
-        for tok in token["get"]:
+        for tok in token["options"]:
             new_token = tok + remaining_token
             if match(new_token, string, 0, anchored_end):
                 return True
