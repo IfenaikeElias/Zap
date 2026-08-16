@@ -200,21 +200,17 @@ def main():
     matched_any = False
 
     for line in lines:
-        if multi_match:
+        if show_only_match:
             results = find_all_matches(line, pattern)
             if results:
                 matched_any = True
-                if show_only_match:
-                    for result in results:
-                        print(result)
-                else:
-                    print(line)  # print the line once, no matter how many matches
+                for result in results:
+                    print(result)
         else:
             result = match_pattern(line, pattern)
             if result is not None:
-                print(result if show_only_match else line)
+                print(line)
                 matched_any = True
-
     exit(0 if matched_any else 1)
 
 
