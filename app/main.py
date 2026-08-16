@@ -131,10 +131,10 @@ def main():
 
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    for line in input_lines:
-        if match_pattern(line, pattern):
-            print(line)
-            matched = True
+
+    if match_pattern(input_lines, pattern):
+        print(input_lines)
+        matched = True
 
     exit(0 if not matched else 1)
 
