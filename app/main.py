@@ -161,54 +161,43 @@ def main():
     show_only_match = "-o" in args or "-Po" in args or "-oP" in args
     has_mode_flag = any(f in args for f in ("-E", "-P", "-Po", "-oP"))
 
-    # separate flags from positional args
-    positional = [a for a in args if a.startswith("-") is False]
+    positional = [a for a in args if not a.startswith("-")]
 
     if not has_mode_flag or len(positional) < 1:
         print("Usage: program (-E|-P) [-o] <pattern> [file...]")
         exit(1)
 
     pattern = positional[0]
-    file_paths = positional[1:]  # zero or more files
+    file_paths = positional[1:]
 
     print("Logs from your program will appear here!", file=sys.stderr)
 
     if file_paths:
         multiple_files = len(file_paths) > 1
-        matched_any = False
+        line_sources = []
         for path in file_paths:
             with open(path) as f:
                 lines = f.read().splitlines()
             for line in lines:
-                if show_only_match:
-                    results = find_all_matches(line, pattern)
-                    if results:
-                        matched_any = True
-                        for result in results:
-                            print(f"{result}")
-                else:
-                    result = match_pattern(line, pattern)
-                    if result is not None:
-                        print(f"{line}")
-                        matched_any = True
-        exit(0 if matched_any else 1)
+                prefix = f"{path}:" if multiple_files else ""
+                line_sources.append((line, prefix))
+    else:
+        input_text = sys.stdin.read()
+        line_sources = [(line, "") for line in input_text.splitlines()]
 
-    # no file given -- fall back to stdin, same as before
-    input_text = sys.stdin.read()
-    lines = input_text.splitlines()
     matched_any = False
 
-    for line in lines:
+    for line, prefix in line_sources:
         if show_only_match:
             results = find_all_matches(line, pattern)
             if results:
                 matched_any = True
                 for result in results:
-                    print(result)
+                    print(f"{prefix}{result}")
         else:
             result = match_pattern(line, pattern)
             if result is not None:
-                print(line)
+                print(f"{prefix}{line}")
                 matched_any = True
 
     exit(0 if matched_any else 1)
