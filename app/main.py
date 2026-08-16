@@ -130,18 +130,67 @@ def match_pattern(input_line, pattern):
             return input_line[i:i + consumed]  # the exact matched substring
     return None  # no match anywhere
 
+def find_all_matches(input_line, pattern):
+    anchored_start = pattern.startswith("^")
+    anchored_end = pattern.endswith("$")
+
+    core_pattern = pattern
+    if anchored_start:
+        core_pattern = core_pattern[1:]
+    if anchored_end:
+        core_pattern = core_pattern[:-1]
+
+    tokens = tokenize_pattern(core_pattern)
+
+    results = []
+    i = 0
+    while i < len(input_line):
+        if anchored_start and i != 0:
+            break  # ^ only allows position 0, no point scanning further
+        consumed = match(tokens, input_line[i:], 0, anchored_end)
+        if consumed is not None:
+            results.append(input_line[i:i + consumed])
+            i += max(consumed, 1)  # avoid infinite loop on zero-length matches
+        else:
+            i += 1
+    return results
+
 def main():
     args = sys.argv[1:]
 
-    if "-E" not in args:
-        print("Expected '-E' argument")
+    show_only_match = False
+    multi_match = False
+    pattern = None
+
+    if len(args) == 2 and args[0] == "-E":
+        pattern = args[1]
+
+    elif len(args) == 3 and args[0] == "-o" and args[1] == "-E":
+        show_only_match = True
+        pattern = args[2]
+
+    elif len(args) == 2 and args[0] == "-P":
+        multi_match = True
+        pattern = args[1]
+
+    elif len(args) == 3 and args[0] == "-o" and args[1] == "-P":
+        show_only_match = True
+        multi_match = True
+        pattern = args[2]
+
+    elif len(args) == 2 and args[0] == "-Po":
+        show_only_match = True
+        multi_match = True
+        pattern = args[1]
+
+    elif len(args) == 2 and args[0] == "-oP":
+        show_only_match = True
+        multi_match = True
+        pattern = args[1]
+
+    else:
+        print("Usage: program (-E|-P) [-o] <pattern>")
         exit(1)
-
-    show_only_match = "-o" in args
-
-    # strip flags out, leaving pattern (and any file args) behind
-    positional = [a for a in args if a not in ("-E", "-o")]
-    pattern = positional[0]
 
     input_text = sys.stdin.read()
 
@@ -151,14 +200,19 @@ def main():
     matched_any = False
 
     for line in lines:
-        result = match_pattern(line, pattern)
-        if result is not None:
-            print(result if show_only_match else line)
-            matched_any = True
+        if multi_match:
+            results = find_all_matches(line, pattern)
+            for result in results:
+                print(result if show_only_match else line)
+                matched_any = True
+        else:
+            result = match_pattern(line, pattern)
+            if result is not None:
+                print(result if show_only_match else line)
+                matched_any = True
 
     exit(0 if matched_any else 1)
 
 
 if __name__ == "__main__":
     main()
-
