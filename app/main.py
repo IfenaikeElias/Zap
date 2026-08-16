@@ -202,9 +202,13 @@ def main():
     for line in lines:
         if multi_match:
             results = find_all_matches(line, pattern)
-            for result in results:
-                print(result if show_only_match else line)
+            if results:
                 matched_any = True
+                if show_only_match:
+                    for result in results:
+                        print(result)
+                else:
+                    print(line)  # print the line once, no matter how many matches
         else:
             result = match_pattern(line, pattern)
             if result is not None:
