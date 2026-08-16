@@ -174,8 +174,7 @@ cython_debug/
 .pypirc
 
 # code crafters files
-.codecrafters/
+.codecrafters
 .python-version
 your_program.sh
-codecrafters.yml
-.venv/
+Zap/your_program.sh.venv/
