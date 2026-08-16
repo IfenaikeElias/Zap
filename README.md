@@ -1,8 +1,8 @@
 # Zap
 
-This project is a lightweight Python implementation of a grep-style search tool built for the CodeCrafters challenge. It reads from files or standard input, matches custom regex-like patterns, and prints the relevant lines or substrings without using external libraries.
+This project is a lightweight Python implementation of a grep-style search tool. It reads from files or standard input, matches regex-like patterns, and prints the relevant lines or substrings without using any external libraries, the goal is to build a search tool from first principle. 
 
-> The implementation is intentionally focused on the core matching engine and CLI behavior required by the challenge, rather than a full GNU grep clone.
+> The implementation is focused on imitating  GNU grep but it is more minimal.
 
 ---
 
@@ -14,7 +14,6 @@ This project is a lightweight Python implementation of a grep-style search tool 
 - [Usage](#usage)
 - [Supported Pattern Features](#supported-pattern-features)
 - [Running the Tests](#running-the-tests)
-- [Project Notes](#project-notes)
 
 ---
 
@@ -25,7 +24,6 @@ This project is a lightweight Python implementation of a grep-style search tool 
 - Match against a custom regex engine with support for common pattern operators
 - Print either the whole matching line or just the matched substring with `-o`
 - Return exit code `0` when a match is found and `1` otherwise
-- Keep the implementation small, readable, and test-driven
 
 ---
 
@@ -148,7 +146,8 @@ uv run --quiet -m app.main -E "\d+" data.txt
 
 ## Running the Tests
 
-The project includes a pytest suite for tokenization, matching, and recursive file collection.
+Make sure you have pytest install as the project includes a pytest suite (basic assertions) for tokenization, matching, and recursive file collection.
+if you use uv follow the steps below
 
 ```bash
 uv run pytest
@@ -170,22 +169,7 @@ The tests validate:
 
 ---
 
-## Project Notes
-
-This project is a practical example of building a search tool from first principles:
-
-- It demonstrates custom tokenization and recursive pattern matching
-- It keeps the CLI minimal and easy to reason about
-- It balances practical grep-like behavior with test-driven development
-- It is intentionally simpler than a full production regex engine, but it covers the core challenge requirements well
-
-The codebase is cleanly split between argument parsing, file handling, and the matching engine, which makes the project easy to extend if more grep functionality is needed later.
-
----
 
 ## Future Improvements
-
-- Add broader GNU grep flag support
-- Expand pattern coverage beyond the current subset
-- Improve edge-case handling for more complex inputs
-- Add more CLI integration tests
+- [ ] Support backreferencing
+- [ ] Add broader GNU grep flag support
