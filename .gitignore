@@ -172,3 +172,10 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# code crafters files
+.codecrafters/
+.python-version
+your_program.sh
+codecrafters.yml
+.venv/
