@@ -21,9 +21,16 @@ def tokenize_pattern(pattern: str) -> list:
                 raise ValueError(f"Char starting at pos {i} was not temoiante: {pattern[i:]} ") # change to custom error message
             tokens.append(pattern[i: closingIndex + 1])
             i = closingIndex + 1
-        elif pattern[i] == "^":
-            j = 0
-
+        elif pattern[i] == "(":
+            try:
+                closingIndex = pattern.index(")", i)
+            except ValueError:
+                raise ValueError(f"malformed pattern")
+            group = pattern[i + 1: closingIndex]
+            alts = group.splir("|")
+            alts = [tokenize_pattern(alt) for alt in alts]
+            tokens.append({"options":alts})
+            i = closingIndex + 1
         else:
             tokens.append(pattern[i])
             i += 1
@@ -48,11 +55,19 @@ def single_match(pattern, char):
 
 def match(tokens, string, idx, anchored_end=False):
     if idx == len(tokens):
-        if anchored_end:
+        if anchored_end:  
             return len(string) == 0
         return True 
 
     token = tokens[idx]
+
+    if type(token) is dict:
+        remaining_token = tokens[idx + 1:]
+        for tok in token["get"]:
+            new_token = tok + remaining_token
+            if match(new_token, string, 0, anchored_end):
+                return True
+        return False
     if idx + 1 < len(tokens):
         if tokens[idx + 1] == "+":
             tokens_left = tokens[idx + 2:]            
@@ -85,7 +100,7 @@ def match(tokens, string, idx, anchored_end=False):
     if not string or not single_match(token, string[0]):
         return False
     return match(tokens, string[1:], idx + 1, anchored_end)
-
+    
 
 def match_pattern(input_line, pattern):
     anchored_start = pattern.startswith("^")
