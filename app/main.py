@@ -126,14 +126,17 @@ def main():
         exit(1)
 
     pattern = sys.argv[2]
-    input_line = sys.stdin.read()
+    input_lines = sys.stdin.read()
+    matched = False
 
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    if match_pattern(input_line, pattern):
-        exit(0)
-    else:
-        exit(1)
+    for line in input_lines:
+        if match_pattern(line, pattern):
+            print(line)
+            matched = True
+
+    exit(0 if not matched else 1)
 
 
 if __name__ == "__main__":
