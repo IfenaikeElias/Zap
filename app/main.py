@@ -131,7 +131,7 @@ def main():
 
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    for line in input_lines:
+    for line in input_lines.splitlines():
         if match_pattern(line, pattern):
             print(line)
             matched = True
