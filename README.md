@@ -1,94 +1,191 @@
-# codecrafters-grep-python
+# Zap
 
+This project is a lightweight Python implementation of a grep-style search tool built for the CodeCrafters challenge. It reads from files or standard input, matches custom regex-like patterns, and prints the relevant lines or substrings without using external libraries.
 
+> The implementation is intentionally focused on the core matching engine and CLI behavior required by the challenge, rather than a full GNU grep clone.
 
-A small, test-driven reimplementation of GNU grep in Python for the CodeCrafters kata. It supports common grep flags and aims to match the behavior required by the challenge.
+---
 
-## Features
+## Table of Contents
 
-- Search for PATTERN in one or more FILEs (or STDIN)
-- Flags:
-  - -n : print line numbers
-  - -l : print only file names with matches
-  - -i : ignore case
-  - -v : invert match (show non-matching lines)
-  - -x : match whole line
-  - -c : print count of matching lines per file
-- Works with multiple files and piped input
-- Small, well-tested, and easy to extend
+- [Core Features](#core-features)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Supported Pattern Features](#supported-pattern-features)
+- [Running the Tests](#running-the-tests)
+- [Project Notes](#project-notes)
 
-## Requirements
+---
 
-- Python 3.8+
-- pytest (for running tests)
+## Core Features
+
+- Search one or more files or read from standard input
+- Recursively scan directories when `-r` is set
+- Match against a custom regex engine with support for common pattern operators
+- Print either the whole matching line or just the matched substring with `-o`
+- Return exit code `0` when a match is found and `1` otherwise
+- Keep the implementation small, readable, and test-driven
+
+---
+
+## Project Structure
+
+```text
+zap/
+├── app/
+│   ├── __init__.py
+│   ├── cli.py                 # CLI parsing and flag handling
+│   ├── file_system_handler.py # file and directory discovery
+│   ├── main.py                # entry point for the program
+│   ├── regex_matchers.py      # match logic and regex-style scanning
+│   └── tokenizer.py           # pattern tokenization
+├── tests/
+│   ├── test_files_system.py
+│   ├── test_regex_matcher.py
+│   └── test_tokenizer.py
+├── codecrafters.yml          # CodeCrafters runtime config
+├── pyproject.toml            # Python project metadata and pytest settings
+├── your_program.sh           # local runner script
+├── uv.lock                   # uv lock file
+├── README.md                 # project documentation
+├── .gitignore                # ignored local build and environment files
+└── .venv/                    # local virtual environment (ignored)
+```
+
+---
 
 ## Installation
 
-Clone the repo and create a virtual environment:
+### Prerequisites
+
+- Python 3.14+
+- [uv](https://docs.astral.sh/uv/) for the recommended workflow
+
+### Setup
 
 ```bash
-git clone https://github.com/your-username/codecrafters-grep-python.git
-cd codecrafters-grep-python
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt  # if provided
+git clone <your-repo-url>
+cd Zap
+uv sync --group dev
 ```
+
+If you are not using `uv`, a standard venv setup also works:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install pytest
+```
+
+---
 
 ## Usage
 
-Run the CLI script (example assumes entry point is `grep.py`):
+The CLI expects a mode flag (`-E` or `-P`), a pattern, and then one or more files or directories.
+
+### Basic file search
 
 ```bash
-# Basic usage
-python grep.py PATTERN FILE1 [FILE2 ...]
-
-# Read from stdin
-echo -e "hello\nworld" | python grep.py hello
-
-# With flags
-python grep.py -n -i "pattern" file.txt
-python grep.py -c file1.txt file2.txt
-python grep.py -l "TODO" src/*.py
+uv run --quiet -m app.main -E "hello" sample.txt
 ```
+
+### Search multiple files
+
+```bash
+uv run --quiet -m app.main -P "error" file1.txt file2.txt
+```
+
+### Read from standard input
+
+```bash
+echo -e "hello\nworld" | uv run --quiet -m app.main -P "hello"
+```
+
+### Recursive directory search
+
+```bash
+uv run --quiet -m app.main -E -r "TODO" .
+```
+
+### Print only the matched substring
+
+```bash
+uv run --quiet -m app.main -Po "\d+" data.txt
+```
+
+### Exit behavior
+
+- `0` if at least one match is found
+- `1` if no matches are found
+- `1` if usage is invalid
+
+---
+
+## Supported Pattern Features
+
+The implementation supports a focused subset of regex-style syntax that matches the project’s actual matcher:
+
+- Literal text: `hello`, `world`
+- Dot wildcard: `.`
+- Digit class: `\d`
+- Word class: `\w`
+- Character classes: `[abc]`, `[^abc]`
+- Alternation: `(cat|dog)`
+- Anchors: `^hello`, `world$`, `^hello$`
+- Quantifiers: `a+`, `a?`, `a*`
 
 Examples:
 
-- Show matching lines with line numbers:
-  python grep.py -n "TODO" README.md
-- Count matches per file:
-  python grep.py -c "import" src/*.py
-- Ignore case and invert match:
-  python grep.py -i -v "error" logs.txt
+```bash
+uv run --quiet -m app.main -E "a+" text.txt
+uv run --quiet -m app.main -E "(cat|dog)" text.txt
+uv run --quiet -m app.main -E "^hello" text.txt
+uv run --quiet -m app.main -E "\d+" data.txt
+```
 
-Adjust commands to your project structure (script name/path may vary).
+---
 
-## Tests
+## Running the Tests
 
-Run tests with pytest:
+The project includes a pytest suite for tokenization, matching, and recursive file collection.
+
+```bash
+uv run pytest
+```
+
+Or, without uv:
 
 ```bash
 pytest
 ```
 
-Add or update tests in the tests/ directory to validate behavior for each flag and combinations.
+The tests validate:
 
-## Project Structure
+- literal and wildcard matching
+- anchors and quantifiers
+- digit and word classes
+- character classes and alternation
+- recursive directory discovery
 
-- grep.py               - CLI entrypoint and argument parsing
-- src/                  - core matching and file handling logic
-- tests/                - unit and integration tests
-- README.md             - this file
+---
 
-## Contributing
+## Project Notes
 
-- Fork the repo and create feature branches.
-- Write tests for new behavior.
-- Open a PR with a clear summary and test coverage.
+This project is a practical example of building a search tool from first principles:
 
-## License
+- It demonstrates custom tokenization and recursive pattern matching
+- It keeps the CLI minimal and easy to reason about
+- It balances practical grep-like behavior with test-driven development
+- It is intentionally simpler than a full production regex engine, but it covers the core challenge requirements well
 
-MIT License — see LICENSE file.
+The codebase is cleanly split between argument parsing, file handling, and the matching engine, which makes the project easy to extend if more grep functionality is needed later.
 
-## Author
+---
 
-Ifenaike Elias
+## Future Improvements
+
+- Add broader GNU grep flag support
+- Expand pattern coverage beyond the current subset
+- Improve edge-case handling for more complex inputs
+- Add more CLI integration tests
