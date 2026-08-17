@@ -61,7 +61,7 @@ zap/
 ### Setup
 
 ```bash
-git clone [<your-repo-url>](https://github.com/IfenaikeElias/Zap)
+git clone https://github.com/IfenaikeElias/Zap
 cd Zap
 uv sync
 ```
