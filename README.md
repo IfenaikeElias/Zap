@@ -42,13 +42,11 @@ zap/
 │   ├── test_files_system.py
 │   ├── test_regex_matcher.py
 │   └── test_tokenizer.py
-├── codecrafters.yml          # CodeCrafters runtime config
 ├── pyproject.toml            # Python project metadata and pytest settings
-├── your_program.sh           # local runner script
 ├── uv.lock                   # uv lock file
 ├── README.md                 # project documentation
-├── .gitignore                # ignored local build and environment files
-└── .venv/                    # local virtual environment (ignored)
+└── .gitignore                # ignored local build and environment files
+
 ```
 
 ---
