@@ -61,9 +61,9 @@ zap/
 ### Setup
 
 ```bash
-git clone <your-repo-url>
+git clone [<your-repo-url>](https://github.com/IfenaikeElias/Zap)
 cd Zap
-uv sync --group dev
+uv sync
 ```
 
 If you are not using `uv`, a standard venv setup also works:
