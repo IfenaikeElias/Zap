@@ -171,3 +171,4 @@ The tests validate:
 ## Future Improvements
 - [ ] Support backreferencing
 - [ ] Add broader GNU grep flag support
+- [ ] Migrate to NFA algorithm
